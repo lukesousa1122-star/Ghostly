@@ -1,0 +1,22 @@
+name: Ghostly
+options:
+  bundleIdPrefix: com.matr1x
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  Ghostly:
+    type: application
+    platform: iOS
+    sources:
+      - Ghostly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.matr1x.ghostly
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Ghostly/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
