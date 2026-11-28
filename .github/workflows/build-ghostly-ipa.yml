@@ -13,9 +13,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Inspect repo files and ensure Ghostly sources exist
+        run: |
+          ls -la
+          find . -maxdepth 3 -not -path '*/.*'
+
       - name: Install XcodeGen and generate Ghostly.xcodeproj
         run: |
           brew install xcodegen
+          if [ ! -d "Ghostly" ]; then
+            SRC_DIR=$(find . -maxdepth 3 -name "ContentView.swift" -exec dirname {} \; | head -n 1)
+            echo "Found ContentView.swift in: ${SRC_DIR:-none}"
+            if [ -n "$SRC_DIR" ] && [ "$SRC_DIR" != "./Ghostly" ]; then
+              mkdir -p Ghostly
+              cp -R "$SRC_DIR"/* Ghostly/
+            fi
+          fi
           xcodegen generate
 
       - name: Build unsigned iOS archive
