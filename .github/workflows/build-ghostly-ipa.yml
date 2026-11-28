@@ -1,0 +1,49 @@
+name: Build Unsigned Ghostly IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen and generate Ghostly.xcodeproj
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build unsigned iOS archive
+        run: |
+          xcodebuild \
+            -project Ghostly.xcodeproj \
+            -scheme Ghostly \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath "$RUNNER_TEMP/Ghostly.xcarchive" \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO
+
+      - name: Package Payload and Ghostly.ipa
+        run: |
+          APP_PATH=$(find "$RUNNER_TEMP/Ghostly.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_PATH"
+          mkdir -p "$RUNNER_TEMP/ipa_stage/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa_stage/Payload/Ghostly.app"
+          (cd "$RUNNER_TEMP/ipa_stage" && zip -qry "$GITHUB_WORKSPACE/Ghostly.ipa" Payload)
+          ls -lh "$GITHUB_WORKSPACE/Ghostly.ipa"
+
+      - name: Upload Ghostly.ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ghostly-ipa
+          path: Ghostly.ipa
+          if-no-files-found: error
